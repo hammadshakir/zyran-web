@@ -1,7 +1,7 @@
 -- =====================================================================
 --  ZYRAN FRAGRANCES — Supabase schema
 --  Run this whole file once in: Supabase Dashboard → SQL Editor → New query
---  It is safe to re-run (idempotent).
+--  It is safe to re-run (idempotent)
 -- =====================================================================
 
 create extension if not exists pgcrypto;
