@@ -1,7 +1,7 @@
 import { useId } from 'react'
 
 /** Original SVG perfume bottle — used whenever a product has no photo. */
-export default function BottleArt({ color = '#c9a96e', label = 'IZAURA', className = '' }) {
+export default function BottleArt({ color = '#c9a96e', label = 'ZYRAN', className = '' }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const glass = `glass-${uid}`
   const cap = `cap-${uid}`

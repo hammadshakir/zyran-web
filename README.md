@@ -1,4 +1,4 @@
-# Izaura Scents — Perfume E‑commerce
+# Zyran Fragrances — Perfume E‑commerce
 
 A dark, premium, animated perfume store built with **React (Vite)** and **Supabase** (Auth, Postgres, Storage, Realtime).
 
@@ -18,7 +18,7 @@ A dark, premium, animated perfume store built with **React (Vite)** and **Supaba
 2. Open **SQL Editor → New query**, paste all of `supabase/schema.sql`, and click **Run**.
 3. *(Optional)* Run `supabase/seed.sql` to add 6 sample perfumes.
 4. **Authentication → URL Configuration**
-   - **Site URL:** your live domain (e.g. `https://izaurascents.com`), or `http://localhost:5173` while developing
+   - **Site URL:** your live domain (e.g. `https://zyranfragrances.com`), or `http://localhost:5173` while developing
    - **Redirect URLs:** add `http://localhost:5173/**` and `https://YOUR-DOMAIN/**`
 
 ## 2. Make izaurascent@gmail.com the admin

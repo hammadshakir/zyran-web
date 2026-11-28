@@ -68,7 +68,7 @@ export default function Auth({ mode }) {
     <div className="auth">
       <div className="auth__art">
         <div className="orb orb-3" style={{ left: '30%', top: '30%' }} />
-        <BottleArt color="#8a5a2f" label="IZAURA" />
+        <BottleArt color="#8a5a2f" label="ZYRAN" />
         <p className="auth__quote">“A fragrance is the most intimate thing you can wear.”</p>
       </div>
 
@@ -85,7 +85,7 @@ export default function Auth({ mode }) {
             </div>
           ) : (
             <>
-              <span className="eyebrow">{isLogin ? 'Welcome back' : 'Join Izaura'}</span>
+              <span className="eyebrow">{isLogin ? 'Welcome back' : 'Join Zyran'}</span>
               <h1>{isLogin ? 'Sign in' : 'Create account'}</h1>
               <p className="muted">
                 {isLogin ? 'New here? ' : 'Already have an account? '}

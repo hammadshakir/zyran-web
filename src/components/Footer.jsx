@@ -9,8 +9,8 @@ export default function Footer() {
         <div className="footer__grid">
           <div>
             <Link to="/" className="brand" style={{ alignItems: 'flex-start' }}>
-              <span className="brand__mark" style={{ paddingLeft: 0 }}>IZAURA</span>
-              <span className="brand__sub" style={{ paddingLeft: 0 }}>Scents</span>
+              <span className="brand__mark" style={{ paddingLeft: 0 }}>ZYRAN</span>
+              <span className="brand__sub" style={{ paddingLeft: 0 }}>Fragrances</span>
             </Link>
             <p className="muted" style={{ marginTop: 22, maxWidth: 320, fontSize: 14 }}>
               Fragrances composed to linger — from smoked oud to soft musk. Delivered to your door, paid on arrival.

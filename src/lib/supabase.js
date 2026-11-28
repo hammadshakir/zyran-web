@@ -7,7 +7,7 @@ export const isSupabaseConfigured = Boolean(url && anonKey)
 
 if (!isSupabaseConfigured) {
   // eslint-disable-next-line no-console
-  console.warn('[Izaura] Missing VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY — copy .env.example to .env')
+  console.warn('[Zyran] Missing VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY — copy .env.example to .env')
 }
 
 export const supabase = createClient(url || 'http://localhost:54321', anonKey || 'missing-anon-key', {

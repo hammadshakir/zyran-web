@@ -22,9 +22,9 @@ export default function AdminLayout() {
   }, [location.pathname])
 
   useEffect(() => {
-    document.title = 'Admin — Izaura Scents'
+    document.title = 'Admin — Zyran Fragrances'
     return () => {
-      document.title = 'Izaura Scents — Luxury Perfumes'
+      document.title = 'Zyran Fragrances — Luxury Perfumes'
     }
   }, [])
 
@@ -32,7 +32,7 @@ export default function AdminLayout() {
     <div className="admin">
       <aside className={`sidebar ${open ? 'open' : ''}`}>
         <Link to="/admin" className="brand">
-          <span className="brand__mark">IZAURA</span>
+          <span className="brand__mark">ZYRAN</span>
           <span className="brand__sub">Admin</span>
         </Link>
         {LINKS.map(({ to, label, icon: Icon, end }) => (
@@ -54,7 +54,7 @@ export default function AdminLayout() {
       <div className="admin__main">
         <div className="admin__top">
           <button className="icon-btn" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={20} /></button>
-          <span className="brand__mark" style={{ fontSize: 20 }}>IZAURA</span>
+          <span className="brand__mark" style={{ fontSize: 20 }}>ZYRAN</span>
           <Link to="/" className="icon-btn" aria-label="View store"><ExternalLink size={18} /></Link>
         </div>
         <div className="admin__content">

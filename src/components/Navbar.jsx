@@ -61,9 +61,9 @@ export default function Navbar() {
             <Menu size={20} />
           </button>
 
-          <Link to="/" className="brand" aria-label="Izaura Scents home">
-            <span className="brand__mark">IZAURA</span>
-            <span className="brand__sub">Scents</span>
+          <Link to="/" className="brand" aria-label="Zyran Fragrances home">
+            <span className="brand__mark">ZYRAN</span>
+            <span className="brand__sub">Fragrances</span>
           </Link>
 
           <div className="nav__actions">

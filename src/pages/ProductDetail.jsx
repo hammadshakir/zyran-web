@@ -33,7 +33,7 @@ export default function ProductDetail() {
       setProduct(data)
       setLoading(false)
       if (data) {
-        document.title = `${data.name} — Izaura Scents`
+        document.title = `${data.name} — Zyran Fragrances`
         const { data: rel } = await supabase
           .from('products')
           .select('*')
@@ -46,7 +46,7 @@ export default function ProductDetail() {
     })()
     return () => {
       active = false
-      document.title = 'Izaura Scents — Luxury Perfumes'
+      document.title = 'Zyran Fragrances — Luxury Perfumes'
     }
   }, [slug])
 

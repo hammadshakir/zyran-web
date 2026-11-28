@@ -77,7 +77,7 @@ export default function Home() {
               ))}
             </h1>
             <motion.p className="hero__lead" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.8, ease }}>
-              Izaura Scents composes rich ouds, velvet florals and warm ambers for people who want to be remembered —
+              Zyran Fragrances composes rich ouds, velvet florals and warm ambers for people who want to be remembered —
               long after they've left the room.
             </motion.p>
             <motion.div className="hero__cta" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 1, ease }}>
@@ -98,7 +98,7 @@ export default function Home() {
                 style={{ left: `${m.left}%`, top: '32%', animationDelay: `${m.delay}s`, '--dx': m.dx }}
               />
             ))}
-            <BottleArt className="hero__bottle" color="#a0703a" label="IZAURA" />
+            <BottleArt className="hero__bottle" color="#a0703a" label="ZYRAN" />
             <div className="hero__tag" style={{ top: '18%', left: 0 }}>
               <span className="muted">Top</span>
               <b>Saffron · Bergamot</b>
@@ -177,13 +177,13 @@ export default function Home() {
       <section className="section" style={{ background: 'var(--bg-2)', borderBlock: '1px solid var(--line)' }}>
         <div className="container story">
           <motion.div className="story__art" {...reveal}>
-            <BottleArt color="#6b4a2b" label="IZAURA" />
+            <BottleArt color="#6b4a2b" label="ZYRAN" />
           </motion.div>
           <motion.div {...reveal}>
             <span className="eyebrow">Our craft</span>
             <h2 className="section-title">Made slowly, <em>worn</em> for hours.</h2>
             <p className="muted" style={{ marginTop: 20, maxWidth: 480 }}>
-              Every Izaura fragrance starts with a single feeling — a late evening, a garden after rain, a warm embrace —
+              Every Zyran fragrance starts with a single feeling — a late evening, a garden after rain, a warm embrace —
               and is layered note by note until it tells that story on your skin.
             </p>
             <div className="pillars">
@@ -208,7 +208,7 @@ export default function Home() {
       {/* ---------- CTA ---------- */}
       <section className="cta-band">
         <motion.div {...reveal}>
-          <span className="eyebrow">Izaura Scents</span>
+          <span className="eyebrow">Zyran Fragrances</span>
           <h2>Wear something <em className="gold-text">unforgettable.</em></h2>
           <Link to="/shop" className="btn btn-gold">Discover your signature <ArrowRight size={16} /></Link>
         </motion.div>

@@ -152,7 +152,7 @@ export default function OrderDetail() {
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 20 }}>
               <a className="btn btn-ghost btn-sm" href={`tel:${order.phone}`}><Phone size={14} /> Call</a>
               <a className="btn btn-ghost btn-sm" href={`https://wa.me/${waNumber(order.phone)}`} target="_blank" rel="noreferrer"><MessageCircle size={14} /> WhatsApp</a>
-              {order.email && <a className="btn btn-ghost btn-sm" href={`mailto:${order.email}?subject=Your Izaura Scents order ${order.order_number}`}><Mail size={14} /> Email</a>}
+              {order.email && <a className="btn btn-ghost btn-sm" href={`mailto:${order.email}?subject=Your Zyran Fragrances order ${order.order_number}`}><Mail size={14} /> Email</a>}
             </div>
           </div>
 

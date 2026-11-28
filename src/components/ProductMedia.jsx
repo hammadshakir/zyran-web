@@ -10,7 +10,7 @@ export default function ProductMedia({ product, className = 'thumb', label }) {
       {showImage ? (
         <img src={product.image_url} alt={product.name || product.product_name} loading="lazy" onError={() => setFailed(true)} />
       ) : (
-        <BottleArt color={product?.accent || '#c9a96e'} label={label ?? 'IZAURA'} />
+        <BottleArt color={product?.accent || '#c9a96e'} label={label ?? 'ZYRAN'} />
       )}
     </div>
   )

@@ -1,4 +1,4 @@
-export const STORE_NAME = 'Izaura Scents'
+export const STORE_NAME = 'Zyran Fragrances'
 export const ADMIN_EMAIL = 'izaurascent@gmail.com'
 
 // Keep these two in sync with place_order() in supabase/schema.sql
