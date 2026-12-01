@@ -27,8 +27,15 @@ export default function MyOrders() {
         setOrders(data || [])
         setLoading(false)
       })
+    // live status updates (sent by useOrderStatusNotifications)
+    const onUpdate = (e) => {
+      const next = e.detail
+      setOrders((list) => list.map((o) => (o.id === next.id ? { ...o, ...next, order_items: o.order_items } : o)))
+    }
+    window.addEventListener('order-updated', onUpdate)
     return () => {
       active = false
+      window.removeEventListener('order-updated', onUpdate)
     }
   }, [user.id])
 
@@ -37,6 +44,7 @@ export default function MyOrders() {
       <section className="page-head" style={{ paddingBottom: 40 }}>
         <span className="eyebrow">My account</span>
         <h1>My orders</h1>
+        <p className="muted" style={{ marginTop: 12 }}>Status updates appear here live and are also sent to your email.</p>
       </section>
 
       <section className="container" style={{ maxWidth: 860, paddingBottom: 110 }}>

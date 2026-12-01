@@ -29,7 +29,7 @@ as $$
 $$;
 
 -- Create a profile automatically on sign-up.
--- izaurascent@gmail.com becomes the ONLY admin.
+-- hammadshakir348@gmail.com becomes the ONLY admin.
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql security definer set search_path = public
@@ -40,7 +40,7 @@ begin
     new.id,
     new.email,
     coalesce(new.raw_user_meta_data ->> 'full_name', ''),
-    case when lower(new.email) = 'izaurascent@gmail.com' then 'admin' else 'customer' end
+    case when lower(new.email) = 'hammadshakir348@gmail.com' then 'admin' else 'customer' end
   )
   on conflict (id) do nothing;
   return new;
@@ -317,6 +317,22 @@ revoke all on function public.admin_dashboard_stats() from public, anon;
 grant execute on function public.admin_dashboard_stats() to authenticated;
 
 -- ---------------------------------------------------------------------
+-- 6a. TABLE PRIVILEGES
+--     New Supabase projects no longer grant table access to the API roles
+--     automatically. Without these grants every request fails with
+--     "permission denied for table ..." and the store shows no products.
+--     Row Level Security below still decides WHICH rows each user can touch.
+-- ---------------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+
+grant select                         on public.products    to anon, authenticated;
+grant insert, update, delete         on public.products    to authenticated;
+grant select, update                 on public.profiles    to authenticated;
+grant select, update, delete         on public.orders      to authenticated;
+grant select                         on public.order_items to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+
+-- ---------------------------------------------------------------------
 -- 6. ROW LEVEL SECURITY
 -- ---------------------------------------------------------------------
 alter table public.profiles    enable row level security;
@@ -396,15 +412,22 @@ create policy "product-images: admin delete" on storage.objects
   for delete to authenticated using (bucket_id = 'product-images' and public.is_admin());
 
 -- ---------------------------------------------------------------------
--- 8. If izaurascent@gmail.com signed up BEFORE this script ran, make it admin:
+-- 8. If hammadshakir348@gmail.com signed up BEFORE this script ran, make it admin:
 -- ---------------------------------------------------------------------
 insert into public.profiles (id, email, role)
-select id, email, 'admin' from auth.users where lower(email) = 'izaurascent@gmail.com'
+select id, email, 'admin' from auth.users where lower(email) = 'hammadshakir348@gmail.com'
 on conflict (id) do update set role = 'admin';
+
+-- Only hammadshakir348@gmail.com stays admin; any older admin becomes a customer.
+update public.profiles set role = 'customer'
+ where role = 'admin' and lower(email) <> 'hammadshakir348@gmail.com';
 
 -- ---------------------------------------------------------------------
 -- 9. Realtime: admin dashboard refreshes when a new order arrives
 -- ---------------------------------------------------------------------
+-- full row images so customers' browsers can tell when the status actually changed
+alter table public.orders replica identity full;
+
 do $$
 begin
   alter publication supabase_realtime add table public.orders;

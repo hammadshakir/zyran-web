@@ -4,10 +4,11 @@ A dark, premium, animated perfume store built with **React (Vite)** and **Supaba
 
 - **Storefront:** home, shop with filters/search/sort, product pages with a notes pyramid, cart drawer, checkout (cash on delivery), "My orders" tracking
 - **Auth:** Supabase email + password: sign up, sign in, email confirmation, forgot/reset password
-- **Admin panel** (`/admin`), only for **izaurascent@gmail.com**:
+- **Admin panel** (`/admin`), only for **hammadshakir348@gmail.com**:
   - Dashboard: total orders, revenue, today's orders, orders by status, low stock, recent orders (refreshes live when a new order comes in)
   - Products: add, edit, delete, image upload, show/hide, feature on the home page, stock
   - Orders: filter by status, search, pagination, order detail, change status and payment status, call/WhatsApp/email the customer
+- **WhatsApp:** a floating chat button on every store page (and a footer link) opens WhatsApp with **0304 5999511**. Change it in `src/lib/config.js` (`WHATSAPP_NUMBER`).
 - **Security:** prices and stock are checked **on the server** (`place_order` function), and Row Level Security means only the admin can change products or orders. Cancelling an order puts its stock back automatically.
 
 ---
@@ -21,12 +22,14 @@ A dark, premium, animated perfume store built with **React (Vite)** and **Supaba
    - **Site URL:** your live domain (e.g. `https://zyranfragrances.com`), or `http://localhost:5173` while developing
    - **Redirect URLs:** add `http://localhost:5173/**` and `https://YOUR-DOMAIN/**`
 
-## 2. Make izaurascent@gmail.com the admin
+## 2. Make hammadshakir348@gmail.com the admin
 
 The database makes that email the admin automatically.
 
-1. Run the site, go to **/signup**, and register with **izaurascent@gmail.com**.
+1. Run the site, go to **/signup**, and register with **hammadshakir348@gmail.com**.
 2. Confirm the email from the inbox, then sign in. You'll be sent to **/admin**.
+
+> **Products not showing / "permission denied for table products"?** Your database is missing the table grants. Run the whole `supabase/schema.sql` again (it is safe to re-run); section 6a adds them.
 
 > If that account existed before you ran the schema, run the schema again (or only its section 8). It will promote the account.
 > Nobody else can make themselves admin: the role field is protected in the database.
@@ -58,6 +61,29 @@ After deploying, add your live domain to the Supabase **Site URL / Redirect URLs
 - [ ] Auth → Providers → Email: keep **Confirm email** turned on
 - [ ] Upload real product photos from the admin panel (4:5 portrait works best)
 - [ ] Shipping is Rs 250, and free from Rs 5,000. To change it, edit **both** `src/lib/config.js` and the `place_order` function in `schema.sql`
+
+## 5. Order status emails (customer is told when the status changes)
+
+When the admin changes an order's status (confirmed, shipped, delivered…), three things happen:
+
+1. **Email:** the customer gets an email from your Gmail, sent by the `order-status-email` Edge Function.
+2. **Live on the website:** if the customer has the site open, a notification pops up and **My orders** updates on its own.
+3. **WhatsApp (manual):** on the order page the admin has a **WhatsApp status update** button with the message already written.
+
+### One-time setup for the email
+1. **Gmail App Password:** sign in to hammadshakir348@gmail.com, turn on **2-Step Verification**, then open <https://myaccount.google.com/apppasswords> and create an app password (16 letters).
+2. **Supabase → Edge Functions → Secrets** and add:
+   - `SMTP_USER` = `hammadshakir348@gmail.com`
+   - `SMTP_PASS` = the 16-letter app password (no spaces)
+   - `SITE_URL` = your live site, e.g. `https://zyranfragrances.com` (optional, adds a "Track your order" button)
+3. **Deploy the function**, using either option:
+   - **Dashboard:** Edge Functions → **Deploy a new function → Via Editor**, name it exactly `order-status-email`, paste `supabase/functions/order-status-email/index.ts`, then Deploy.
+   - **CLI:** `npx supabase login`, then `npx supabase functions deploy order-status-email --project-ref YOUR-PROJECT-REF`
+4. Run `supabase/schema.sql` again (safe), so that live status updates work.
+
+Test it by opening an order in **/admin/orders** and changing its status. You should see "Status email sent to …". If the email fails, the status is still saved and the toast shows the reason. **Resend status email** tries again.
+
+> Gmail allows roughly 500 emails a day, which is plenty for a small store. Later you can point `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` / `SMTP_FROM` at a provider such as Brevo or Resend (port 465) without changing any code.
 
 ## Project structure
 

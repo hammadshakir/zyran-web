@@ -26,7 +26,7 @@ export default function Shop() {
       .order('created_at', { ascending: false })
       .then(({ data, error: err }) => {
         if (!active) return
-        if (err) setError(err.message)
+        if (err) setError('We could not load the collection. Please refresh the page in a moment.')
         setProducts(data || [])
         setLoading(false)
       })

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { ArrowLeft, Mail, MessageCircle, Phone, Trash2 } from 'lucide-react'
+import { ArrowLeft, Mail, MessageCircle, Phone, Send, Trash2 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { ORDER_STATUSES, PAYMENT_STATUSES } from '../../lib/config'
 import { errorMessage, formatDate, formatPrice } from '../../lib/format'
+import { sendStatusEmail, statusWhatsAppText } from '../../lib/notify'
 import PageLoader from '../../components/PageLoader'
 import ProductMedia from '../../components/ProductMedia'
 import StatusBadge from '../../components/StatusBadge'
@@ -27,6 +28,7 @@ export default function OrderDetail() {
   const [order, setOrder] = useState(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [emailing, setEmailing] = useState(false)
 
   useEffect(() => {
     supabase
@@ -51,8 +53,23 @@ export default function OrderDetail() {
     const { data, error } = await supabase.from('orders').update(changes).eq('id', id).select('*, order_items(*)').single()
     setSaving(false)
     if (error) return toast.error(errorMessage(error))
+    const statusChanged = changes.status && changes.status !== order.status
     setOrder(data)
     toast.success(message || 'Order updated')
+    if (statusChanged) notifyCustomer(data)
+  }
+
+  const notifyCustomer = async (target = order) => {
+    if (!target.email) {
+      toast('No customer email on this order. Use the WhatsApp update button instead.', { icon: 'ℹ️' })
+      return
+    }
+    setEmailing(true)
+    const result = await sendStatusEmail(target.id)
+    setEmailing(false)
+    if (result.sent) toast.success(`Status email sent to ${result.to}`)
+    else if (result.skipped) toast(result.reason || 'Email skipped', { icon: 'ℹ️' })
+    else toast.error(`Status saved, but the email was not sent: ${result.error}`, { duration: 7000 })
   }
 
   const remove = async () => {
@@ -152,6 +169,19 @@ export default function OrderDetail() {
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 20 }}>
               <a className="btn btn-ghost btn-sm" href={`tel:${order.phone}`}><Phone size={14} /> Call</a>
               <a className="btn btn-ghost btn-sm" href={`https://wa.me/${waNumber(order.phone)}`} target="_blank" rel="noreferrer"><MessageCircle size={14} /> WhatsApp</a>
+              <a
+                className="btn btn-ghost btn-sm"
+                href={`https://wa.me/${waNumber(order.phone)}?text=${encodeURIComponent(statusWhatsAppText(order))}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <MessageCircle size={14} /> WhatsApp status update
+              </a>
+              {order.email && (
+                <button className="btn btn-ghost btn-sm" disabled={emailing} onClick={() => notifyCustomer()}>
+                  <Send size={14} /> {emailing ? 'Sending…' : 'Resend status email'}
+                </button>
+              )}
               {order.email && <a className="btn btn-ghost btn-sm" href={`mailto:${order.email}?subject=Your Zyran Fragrances order ${order.order_number}`}><Mail size={14} /> Email</a>}
             </div>
           </div>

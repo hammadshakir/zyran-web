@@ -25,6 +25,7 @@ const reveal = {
 export default function Home() {
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -35,8 +36,9 @@ export default function Home() {
       .order('is_featured', { ascending: false })
       .order('created_at', { ascending: false })
       .limit(8)
-      .then(({ data }) => {
+      .then(({ data, error }) => {
         if (!active) return
+        setLoadError(Boolean(error))
         setProducts(data || [])
         setLoading(false)
       })
@@ -136,8 +138,12 @@ export default function Home() {
             <ProductGridSkeleton count={4} />
           ) : products.length === 0 ? (
             <div className="empty card">
-              <h3>The collection is arriving soon</h3>
-              <p>New fragrances are being bottled. Please check back shortly.</p>
+              <h3>{loadError ? 'We could not load the collection' : 'The collection is arriving soon'}</h3>
+              <p>
+                {loadError
+                  ? 'Please refresh the page in a moment.'
+                  : 'New fragrances are being bottled. Please check back shortly.'}
+              </p>
             </div>
           ) : (
             <div className="grid-products">

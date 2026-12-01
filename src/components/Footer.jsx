@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { Mail } from 'lucide-react'
-import { ADMIN_EMAIL, FAMILIES, STORE_NAME } from '../lib/config'
+import { Mail, MessageCircle } from 'lucide-react'
+import { CONTACT_EMAIL, FAMILIES, STORE_NAME, WHATSAPP_DISPLAY, whatsappLink } from '../lib/config'
 
 export default function Footer() {
   return (
@@ -39,8 +39,13 @@ export default function Footer() {
               <li><Link to="/account/orders">Track my order</Link></li>
               <li><Link to="/login">My account</Link></li>
               <li>
-                <a href={`mailto:${ADMIN_EMAIL}`} style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
-                  <Mail size={14} /> {ADMIN_EMAIL}
+                <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+                  <MessageCircle size={14} /> WhatsApp {WHATSAPP_DISPLAY}
+                </a>
+              </li>
+              <li>
+                <a href={`mailto:${CONTACT_EMAIL}`} style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+                  <Mail size={14} /> {CONTACT_EMAIL}
                 </a>
               </li>
             </ul>

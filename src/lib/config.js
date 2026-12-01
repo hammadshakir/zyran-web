@@ -1,5 +1,15 @@
 export const STORE_NAME = 'Zyran Fragrances'
-export const ADMIN_EMAIL = 'izaurascent@gmail.com'
+export const ADMIN_EMAIL = 'hammadshakir348@gmail.com'
+export const CONTACT_EMAIL = ADMIN_EMAIL
+
+// WhatsApp chat number (international format, digits only: 0304-5999511 -> 923045999511)
+// Your live website address (used in status emails / WhatsApp messages). Set VITE_SITE_URL in .env
+export const SITE_URL = (import.meta.env.VITE_SITE_URL || (typeof window !== 'undefined' ? window.location.origin : '')).replace(/\/$/, '')
+
+export const WHATSAPP_NUMBER = '923045999511'
+export const WHATSAPP_DISPLAY = '0304 5999511'
+export const whatsappLink = (text = '') =>
+  `https://wa.me/${WHATSAPP_NUMBER}${text ? `?text=${encodeURIComponent(text)}` : ''}`
 
 // Keep these two in sync with place_order() in supabase/schema.sql
 export const SHIPPING_FEE = 250
