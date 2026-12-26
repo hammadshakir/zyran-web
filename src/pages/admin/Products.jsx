@@ -1,16 +1,63 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { Pencil, Plus, Search, Trash2 } from 'lucide-react'
-import { PRODUCT_BUCKET, supabase } from '../../lib/supabase'
+import { Camera, Check, Pencil, Plus, Search, Trash2, X } from 'lucide-react'
+import { supabase } from '../../lib/supabase'
 import { errorMessage, formatPrice } from '../../lib/format'
+import { IMAGE_ACCEPT, imageProblem, removeProductImage, uploadProductImage } from '../../lib/productImages'
 import PageLoader from '../../components/PageLoader'
 import ProductMedia from '../../components/ProductMedia'
 
-export const storagePathFromUrl = (url) => {
-  const marker = `/storage/v1/object/public/${PRODUCT_BUCKET}/`
-  const i = url?.indexOf(marker) ?? -1
-  return i >= 0 ? decodeURIComponent(url.slice(i + marker.length)) : null
+/** Price shown in the table; click it to change it in place. */
+function PriceCell({ product, onSave }) {
+  const [value, setValue] = useState(null) // null = not editing
+
+  const save = async (e) => {
+    e.preventDefault()
+    const price = Number(value)
+    if (value.trim() === '' || !(price > 0)) return toast.error('Enter a valid price')
+    if (price === Number(product.price) || (await onSave(price))) setValue(null)
+  }
+
+  if (value === null) {
+    return (
+      <button className="link" onClick={() => setValue(String(Number(product.price)))} aria-label={`Change price of ${product.name}`} title="Change price">
+        {formatPrice(product.price)} <Pencil size={12} />
+      </button>
+    )
+  }
+  return (
+    <form className="price-edit" onSubmit={save} onKeyDown={(e) => e.key === 'Escape' && setValue(null)}>
+      <input className="input" type="number" min={1} step="1" autoFocus value={value} onChange={(e) => setValue(e.target.value)} aria-label={`New price for ${product.name}`} />
+      <button className="icon-btn" aria-label="Save price"><Check size={16} /></button>
+      <button type="button" className="icon-btn" onClick={() => setValue(null)} aria-label="Cancel"><X size={16} /></button>
+    </form>
+  )
+}
+
+/** Product photo; click it to upload a replacement. */
+function PhotoCell({ product, onPick }) {
+  const inputRef = useRef(null)
+  const [busy, setBusy] = useState(false)
+
+  const pick = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setBusy(true)
+    await onPick(file)
+    setBusy(false)
+  }
+
+  return (
+    <>
+      <button className="photo-btn" onClick={() => inputRef.current?.click()} disabled={busy} aria-label={`Change photo of ${product.name}`} title="Change photo">
+        <ProductMedia key={product.image_url} product={product} className="thumb sm" label="" />
+        <span className="photo-btn__icon">{busy ? <span className="spinner spinner-sm" /> : <Camera size={12} />}</span>
+      </button>
+      <input ref={inputRef} type="file" hidden accept={IMAGE_ACCEPT} onChange={pick} />
+    </>
+  )
 }
 
 export default function Products() {
@@ -43,12 +90,34 @@ export default function Products() {
   }, [products, q, filter])
 
   const patch = async (product, changes) => {
-    const prev = products
     setProducts((ps) => ps.map((p) => (p.id === product.id ? { ...p, ...changes } : p)))
     const { error } = await supabase.from('products').update(changes).eq('id', product.id)
     if (error) {
-      setProducts(prev)
+      setProducts((ps) => ps.map((p) => (p.id === product.id ? product : p)))
       toast.error(errorMessage(error))
+    }
+    return !error
+  }
+
+  const savePrice = async (product, price) => {
+    const ok = await patch(product, { price })
+    if (ok) toast.success(`${product.name} is now ${formatPrice(price)}`)
+    return ok
+  }
+
+  const changePhoto = async (product, file) => {
+    const problem = imageProblem(file)
+    if (problem) return toast.error(problem)
+    try {
+      const image_url = await uploadProductImage(file)
+      if (await patch(product, { image_url })) {
+        removeProductImage(product.image_url)
+        toast.success(`${product.name} photo updated`)
+      } else {
+        removeProductImage(image_url)
+      }
+    } catch (err) {
+      toast.error(errorMessage(err))
     }
   }
 
@@ -56,8 +125,7 @@ export default function Products() {
     if (!window.confirm(`Delete "${product.name}" permanently?\n\nPast orders keep their record. Tip: you can hide a product instead.`)) return
     const { error } = await supabase.from('products').delete().eq('id', product.id)
     if (error) return toast.error(errorMessage(error))
-    const path = storagePathFromUrl(product.image_url)
-    if (path) supabase.storage.from(PRODUCT_BUCKET).remove([path]).then(() => {})
+    removeProductImage(product.image_url)
     setProducts((ps) => ps.filter((p) => p.id !== product.id))
     toast.success('Product deleted')
   }
@@ -106,7 +174,7 @@ export default function Products() {
                   <tr key={p.id}>
                     <td>
                       <div className="cell-product">
-                        <ProductMedia product={p} className="thumb sm" label="" />
+                        <PhotoCell product={p} onPick={(file) => changePhoto(p, file)} />
                         <div>
                           <b>{p.name}</b>
                           <small>{p.category} · {p.size_ml}ml · {p.gender}</small>
@@ -114,7 +182,7 @@ export default function Products() {
                       </div>
                     </td>
                     <td>
-                      {formatPrice(p.price)}
+                      <PriceCell product={p} onSave={(price) => savePrice(p, price)} />
                       {p.compare_at_price && <div className="hint"><s>{formatPrice(p.compare_at_price)}</s></div>}
                     </td>
                     <td className={p.stock === 0 ? 'zero' : p.stock <= 5 ? 'low' : ''}>{p.stock}</td>

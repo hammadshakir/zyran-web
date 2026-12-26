@@ -5,7 +5,7 @@
 // order, so Row Level Security + is_admin() decide what it may see.
 //
 // Required secrets (Supabase Dashboard -> Edge Functions -> Secrets):
-//   SMTP_USER   hammadshakir348@gmail.com
+//   SMTP_USER   zyranfragnance@gmail.com
 //   SMTP_PASS   a Gmail *App Password* (16 letters, not your normal password)
 // Optional:
 //   SMTP_HOST   default smtp.gmail.com

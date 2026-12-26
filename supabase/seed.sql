@@ -1,37 +1,40 @@
--- Optional: sample products so the store isn't empty on day one.
--- Run AFTER schema.sql. Edit or delete them later from the admin panel.
+-- =====================================================================
+--  The 4 Zyran perfumes. Run AFTER schema.sql, once:
+--  Supabase Dashboard → SQL Editor → New query → paste → Run
+--
+--  * Older products are HIDDEN, not deleted. Turn them back on in /admin/products.
+--  * Safe to run again: once all 4 exist it changes nothing, so prices and
+--    photos edited in the admin panel are never overwritten.
+-- =====================================================================
+do $$
+begin
+  if (select count(*) from public.products
+       where slug in ('crown', 'naz-e-gul', 'white-mirage', '9-to-5')) = 4 then
+    raise notice 'The 4 Zyran perfumes already exist, nothing changed.';
+    return;
+  end if;
 
-insert into public.products
-  (name, slug, tagline, description, category, concentration, gender, size_ml, price, compare_at_price, stock,
-   top_notes, heart_notes, base_notes, accent, is_featured)
-values
-  ('Noir Oud', 'noir-oud', 'Smoked agarwood after midnight',
-   'A deep, resinous oud wrapped in smoke and leather, softened by a warm amber trail. Made for evenings that end late.',
-   'Oud', 'Extrait de Parfum', 'Unisex', 50, 8500, 9500, 25,
-   '{Saffron,Pink Pepper}', '{Agarwood,Leather}', '{Amber,Smoked Woods}', '#6b4a2b', true),
+  update public.products
+     set is_active = false, is_featured = false
+   where slug not in ('crown', 'naz-e-gul', 'white-mirage', '9-to-5');
 
-  ('Velvet Rose', 'velvet-rose', 'A rose in dark velvet',
-   'Taif rose petals layered over plum and patchouli — romantic, dense and unmistakably elegant.',
-   'Floral', 'Eau de Parfum', 'Women', 50, 6500, null, 30,
-   '{Plum,Bergamot}', '{Taif Rose,Peony}', '{Patchouli,Musk}', '#8a2c3b', true),
+  insert into public.products
+    (name, slug, tagline, description, category, concentration, gender, size_ml, price, stock, image_url, accent, is_featured)
+  values
+    ('9 to 5', '9-to-5', 'Your signature, all day',
+     'An eau de parfum for the working day, in a black bottle with a polished gold cap. Presented in a matt black gift tube.',
+     'Fresh', 'Eau de Parfum', 'Unisex', 50, 2500, 20, '/products/9-to-5.jpg', '#c9a240', true),
 
-  ('Amber Dusk', 'amber-dusk', 'Golden hour, bottled',
-   'Honeyed amber and vanilla glow over a spiced heart of cardamom and tonka. Warm, close to the skin, addictive.',
-   'Oriental', 'Eau de Parfum', 'Unisex', 100, 7200, null, 40,
-   '{Cardamom,Mandarin}', '{Amber,Honey}', '{Vanilla,Tonka Bean}', '#b9822f', true),
+    ('White Mirage', 'white-mirage', 'Quiet, bright, unforgettable',
+     'An eau de parfum in a pearl white bottle with gold lettering. Presented in a white gift tube.',
+     'Musk', 'Eau de Parfum', 'Unisex', 50, 3000, 20, '/products/white-mirage.jpg', '#d8cfc0', true),
 
-  ('Citrus Veil', 'citrus-veil', 'Sunlight on cold water',
-   'A bright, sparkling citrus lifted by neroli and settled on clean white musk. Effortless for every day.',
-   'Fresh', 'Eau de Toilette', 'Men', 100, 4200, null, 50,
-   '{Bergamot,Lemon,Grapefruit}', '{Neroli,Mint}', '{White Musk,Vetiver}', '#c7b46a', false),
+    ('Naz e Gul', 'naz-e-gul', 'The pride of the flower',
+     'An eau de parfum in a sculpted cut-glass bottle with a faceted pink and gold cap. Presented in a pink gift box.',
+     'Floral', 'Eau de Parfum', 'Women', 50, 3000, 20, '/products/naz-e-gul.jpg', '#e0245e', true),
 
-  ('Santal Mist', 'santal-mist', 'Creamy sandalwood, quiet confidence',
-   'Milky sandalwood and cedar with a whisper of iris — soft, refined and long on the skin.',
-   'Woody', 'Eau de Parfum', 'Men', 50, 5800, 6500, 20,
-   '{Cardamom,Violet Leaf}', '{Iris,Sandalwood}', '{Cedarwood,Cashmeran}', '#9c7b5b', true),
-
-  ('Midnight Musk', 'midnight-musk', 'Skin, but better',
-   'A sensual musk wrapped around jasmine and ambrette seed. Intimate, magnetic, made to be noticed up close.',
-   'Musk', 'Eau de Parfum', 'Women', 50, 5200, null, 35,
-   '{Pear,Pink Pepper}', '{Jasmine,Ambrette}', '{Musk,Benzoin}', '#5b4a6e', false)
-on conflict (slug) do nothing;
+    ('Crown', 'crown', 'Scent of royalty',
+     'An eau de parfum in a tapered black bottle with gold lettering. Presented in a copper brown gift box.',
+     'Oriental', 'Eau de Parfum', 'Unisex', 50, 3000, 20, '/products/crown.jpg', '#a65a48', true)
+  on conflict (slug) do nothing;
+end $$;

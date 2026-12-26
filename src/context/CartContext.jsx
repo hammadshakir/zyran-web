@@ -1,6 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { calcShipping } from '../lib/config'
+import { supabase } from '../lib/supabase'
 
 const CartContext = createContext(null)
 const STORAGE_KEY = 'izaura_cart_v1'
@@ -27,6 +28,38 @@ export function CartProvider({ children }) {
       /* storage unavailable — cart lives in memory only */
     }
   }, [items])
+
+  const itemsRef = useRef(items)
+  itemsRef.current = items
+
+  // The bag is kept in the browser, so re-read price, photo and stock whenever it matters.
+  // Otherwise the customer would see an old price while place_order() charges the new one.
+  const refreshCart = useCallback(async () => {
+    const ids = itemsRef.current.map((i) => i.id)
+    if (!ids.length) return
+    const { data, error } = await supabase
+      .from('products')
+      .select('id, slug, name, price, image_url, accent, size_ml, stock')
+      .in('id', ids)
+      .eq('is_active', true)
+    if (error || !data) return
+    const live = new Map(data.map((p) => [p.id, p]))
+    const gone = (i) => ids.includes(i.id) && !(live.get(i.id)?.stock > 0)
+    const removed = itemsRef.current.filter(gone)
+    setItems((prev) =>
+      prev
+        .filter((i) => !gone(i))
+        .map((i) => {
+          const p = live.get(i.id)
+          return p ? { ...i, ...p, price: Number(p.price), quantity: Math.min(i.quantity, p.stock, MAX_QTY) } : i
+        })
+    )
+    if (removed.length) toast(`${removed.map((i) => i.name).join(', ')} is no longer available`, { id: 'cart-removed' })
+  }, [])
+
+  useEffect(() => {
+    refreshCart()
+  }, [refreshCart, isOpen])
 
   const addItem = useCallback((product, quantity = 1, { silent = false } = {}) => {
     if (!product || product.stock <= 0) {
@@ -90,8 +123,9 @@ export function CartProvider({ children }) {
       updateQuantity,
       removeItem,
       clearCart,
+      refreshCart,
     }
-  }, [items, isOpen, addItem, updateQuantity, removeItem, clearCart])
+  }, [items, isOpen, addItem, updateQuantity, removeItem, clearCart, refreshCart])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

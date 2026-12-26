@@ -11,9 +11,14 @@ import ProductMedia from '../components/ProductMedia'
 
 export default function Checkout() {
   const { user, profile } = useAuth()
-  const { items, subtotal, shipping, total, clearCart } = useCart()
+  const { items, subtotal, shipping, total, clearCart, refreshCart } = useCart()
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    refreshCart()
+  }, [refreshCart])
+
   const [form, setForm] = useState({
     customer_name: '',
     phone: '',

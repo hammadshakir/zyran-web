@@ -1,5 +1,5 @@
 export const STORE_NAME = 'Zyran Fragrances'
-export const ADMIN_EMAIL = 'hammadshakir348@gmail.com'
+export const ADMIN_EMAIL = 'zyranfragnance@gmail.com'
 export const CONTACT_EMAIL = ADMIN_EMAIL
 
 // WhatsApp chat number (international format, digits only: 0304-5999511 -> 923045999511)

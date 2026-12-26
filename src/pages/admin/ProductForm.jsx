@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { ArrowLeft, ImagePlus, Save, X } from 'lucide-react'
-import { PRODUCT_BUCKET, supabase } from '../../lib/supabase'
+import { supabase } from '../../lib/supabase'
 import { CONCENTRATIONS, FAMILIES, GENDERS } from '../../lib/config'
 import { errorMessage, slugify, toList } from '../../lib/format'
 import BottleArt from '../../components/BottleArt'
 import PageLoader from '../../components/PageLoader'
-import { storagePathFromUrl } from './Products'
+import { IMAGE_ACCEPT, MAX_IMAGE_MB, imageProblem, removeProductImage, uploadProductImage } from '../../lib/productImages'
 
 const EMPTY = {
   name: '',
@@ -29,8 +29,6 @@ const EMPTY = {
   is_active: true,
   is_featured: false,
 }
-
-const MAX_IMAGE_MB = 5
 
 export default function ProductForm() {
   const { id } = useParams()
@@ -89,8 +87,8 @@ export default function ProductForm() {
     const f = e.target.files?.[0]
     e.target.value = ''
     if (!f) return
-    if (!f.type.startsWith('image/')) return toast.error('Please choose an image file')
-    if (f.size > MAX_IMAGE_MB * 1024 * 1024) return toast.error(`Image must be under ${MAX_IMAGE_MB} MB`)
+    const problem = imageProblem(f)
+    if (problem) return toast.error(problem)
     setFile(f)
     setPreview(URL.createObjectURL(f))
   }
@@ -100,16 +98,6 @@ export default function ProductForm() {
     setFile(null)
     setPreview('')
     setForm((f) => ({ ...f, image_url: '' }))
-  }
-
-  const uploadImage = async () => {
-    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '')
-    const path = `products/${crypto.randomUUID()}.${ext}`
-    const { error } = await supabase.storage
-      .from(PRODUCT_BUCKET)
-      .upload(path, file, { cacheControl: '31536000', upsert: false, contentType: file.type })
-    if (error) throw error
-    return supabase.storage.from(PRODUCT_BUCKET).getPublicUrl(path).data.publicUrl
   }
 
   const submit = async (e) => {
@@ -127,7 +115,7 @@ export default function ProductForm() {
     setSaving(true)
     try {
       let image_url = form.image_url || null
-      if (file) image_url = await uploadImage()
+      if (file) image_url = await uploadProductImage(file)
 
       const payload = {
         name: form.name.trim(),
@@ -161,8 +149,7 @@ export default function ProductForm() {
 
       // tidy up a replaced/removed image
       if (isEdit && originalImage && originalImage !== image_url) {
-        const old = storagePathFromUrl(originalImage)
-        if (old) supabase.storage.from(PRODUCT_BUCKET).remove([old]).then(() => {})
+        removeProductImage(originalImage)
       }
 
       toast.success(isEdit ? 'Product updated' : 'Product added')
@@ -290,7 +277,7 @@ export default function ProductForm() {
           <div className="card box">
             <div className="box__head"><h3>Image</h3></div>
             <div className="uploader" style={{ '--tint': form.accent }} onClick={() => fileRef.current?.click()} role="button" tabIndex={0}>
-              <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={pickFile} />
+              <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} onChange={pickFile} />
               {shownImage ? (
                 <>
                   <img src={shownImage} alt="Product preview" />

@@ -247,6 +247,7 @@ p { margin: 0; }
 
 /* ---------- families ---------- */
 .families { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+@media (min-width: 921px) { .families--perfumes { grid-template-columns: 1fr 1fr; } }
 .family { background: var(--bg); padding: 46px 34px; position: relative; overflow: hidden; min-height: 230px; display: flex; flex-direction: column; justify-content: space-between; transition: background 0.5s; }
 .family::before { content: ''; position: absolute; width: 280px; height: 280px; border-radius: 50%; background: radial-gradient(circle, var(--tint), transparent 70%); right: -110px; bottom: -110px; opacity: 0.3; transition: 0.8s var(--ease); }
 .family:hover::before { opacity: 0.65; transform: scale(1.3); }
@@ -439,6 +440,10 @@ p { margin: 0; }
 .uploader img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .uploader svg.bottle { width: 40%; }
 .uploader input { display: none; }
+.photo-btn { position: relative; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 8px; color: inherit; }
+.photo-btn__icon { position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: var(--bg); }
+.price-edit { display: flex; align-items: center; gap: 6px; }
+.price-edit .input { width: 100px; padding: 8px 10px; }
 .uploader__overlay { position: absolute; inset: auto 0 0 0; padding: 12px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.8)); font-size: 12px; }
 .pf { display: grid; grid-template-columns: 1fr 320px; gap: 24px; align-items: start; }
 .pf__side { position: sticky; top: 24px; display: grid; gap: 18px; }

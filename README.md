@@ -4,9 +4,9 @@ A dark, premium, animated perfume store built with **React (Vite)** and **Supaba
 
 - **Storefront:** home, shop with filters/search/sort, product pages with a notes pyramid, cart drawer, checkout (cash on delivery), "My orders" tracking
 - **Auth:** Supabase email + password: sign up, sign in, email confirmation, forgot/reset password
-- **Admin panel** (`/admin`), only for **hammadshakir348@gmail.com**:
+- **Admin panel** (`/admin`), only for **zyranfragnance@gmail.com**:
   - Dashboard: total orders, revenue, today's orders, orders by status, low stock, recent orders (refreshes live when a new order comes in)
-  - Products: add, edit, delete, image upload, show/hide, feature on the home page, stock
+  - Products: change price or photo directly in the list, plus add, edit, delete, show/hide, feature on the home page, stock
   - Orders: filter by status, search, pagination, order detail, change status and payment status, call/WhatsApp/email the customer
 - **WhatsApp:** a floating chat button on every store page (and a footer link) opens WhatsApp with **0304 5999511**. Change it in `src/lib/config.js` (`WHATSAPP_NUMBER`).
 - **Security:** prices and stock are checked **on the server** (`place_order` function), and Row Level Security means only the admin can change products or orders. Cancelling an order puts its stock back automatically.
@@ -17,16 +17,16 @@ A dark, premium, animated perfume store built with **React (Vite)** and **Supaba
 
 1. Go to <https://supabase.com> → **New project**.
 2. Open **SQL Editor → New query**, paste all of `supabase/schema.sql`, and click **Run**.
-3. *(Optional)* Run `supabase/seed.sql` to add 6 sample perfumes.
+3. Run `supabase/seed.sql` to add the 4 Zyran perfumes (Crown, Naz e Gul, White Mirage, 9 to 5). It hides any older products the first time, and does nothing if run again. Then run `supabase/update-notes.sql` to add their fragrance notes.
 4. **Authentication → URL Configuration**
    - **Site URL:** your live domain (e.g. `https://zyranfragrances.com`), or `http://localhost:5173` while developing
    - **Redirect URLs:** add `http://localhost:5173/**` and `https://YOUR-DOMAIN/**`
 
-## 2. Make hammadshakir348@gmail.com the admin
+## 2. Make zyranfragnance@gmail.com the admin
 
 The database makes that email the admin automatically.
 
-1. Run the site, go to **/signup**, and register with **hammadshakir348@gmail.com**.
+1. Run the site, go to **/signup**, and register with **zyranfragnance@gmail.com**.
 2. Confirm the email from the inbox, then sign in. You'll be sent to **/admin**.
 
 > **Products not showing / "permission denied for table products"?** Your database is missing the table grants. Run the whole `supabase/schema.sql` again (it is safe to re-run); section 6a adds them.
@@ -71,9 +71,9 @@ When the admin changes an order's status (confirmed, shipped, delivered…), thr
 3. **WhatsApp (manual):** on the order page the admin has a **WhatsApp status update** button with the message already written.
 
 ### One-time setup for the email
-1. **Gmail App Password:** sign in to hammadshakir348@gmail.com, turn on **2-Step Verification**, then open <https://myaccount.google.com/apppasswords> and create an app password (16 letters).
+1. **Gmail App Password:** sign in to zyranfragnance@gmail.com, turn on **2-Step Verification**, then open <https://myaccount.google.com/apppasswords> and create an app password (16 letters).
 2. **Supabase → Edge Functions → Secrets** and add:
-   - `SMTP_USER` = `hammadshakir348@gmail.com`
+   - `SMTP_USER` = `zyranfragnance@gmail.com`
    - `SMTP_PASS` = the 16-letter app password (no spaces)
    - `SITE_URL` = your live site, e.g. `https://zyranfragrances.com` (optional, adds a "Track your order" button)
 3. **Deploy the function**, using either option:
@@ -89,7 +89,7 @@ Test it by opening an order in **/admin/orders** and changing its status. You sh
 
 ```
 supabase/schema.sql      tables, RLS, admin role, place_order(), stats, storage
-supabase/seed.sql        optional sample products
+supabase/seed.sql        the 4 Zyran perfumes
 src/lib/                 supabase client, config (shipping, families), formatters
 src/context/             AuthContext (session + role), CartContext (localStorage)
 src/components/          Navbar, CartDrawer, ProductCard, BottleArt, route guards…

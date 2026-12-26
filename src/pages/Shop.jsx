@@ -46,7 +46,8 @@ export default function Shop() {
     const q = query.trim().toLowerCase()
     let list = products.filter((p) => {
       if (category !== 'All' && p.category !== category) return false
-      if (gender !== 'All' && p.gender !== gender) return false
+      // unisex scents belong in both For Him and For Her
+      if (gender !== 'All' && p.gender !== gender && p.gender !== 'Unisex') return false
       if (!q) return true
       const hay = [p.name, p.tagline, p.category, ...(p.top_notes || []), ...(p.heart_notes || []), ...(p.base_notes || [])]
         .join(' ')

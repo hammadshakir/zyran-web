@@ -5,7 +5,6 @@ import { ArrowRight, Droplets, Gem, Truck } from 'lucide-react'
 import BottleArt from '../components/BottleArt'
 import ProductCard, { ProductGridSkeleton } from '../components/ProductCard'
 import { supabase } from '../lib/supabase'
-import { FAMILIES } from '../lib/config'
 
 const ease = [0.22, 1, 0.36, 1]
 const NOTES = ['Oud', 'Taif Rose', 'Amber', 'Sandalwood', 'Saffron', 'Vanilla', 'Bergamot', 'Musk', 'Jasmine', 'Vetiver']
@@ -86,7 +85,7 @@ export default function Home() {
               <Link to="/shop" className="btn btn-gold">
                 Shop the collection <ArrowRight size={16} />
               </Link>
-              <a href="#families" className="btn btn-ghost">Find your family</a>
+              <a href="#perfumes" className="btn btn-ghost">Find your scent</a>
             </motion.div>
           </div>
 
@@ -155,29 +154,31 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ---------- FAMILIES ---------- */}
-      <section className="section" id="families" style={{ paddingTop: 0 }}>
-        <div className="container">
-          <motion.div className="section-head" {...reveal}>
-            <div>
-              <span className="eyebrow">Olfactory families</span>
-              <h2 className="section-title">Find the scent <em>that's you</em></h2>
-            </div>
-          </motion.div>
-          <motion.div className="families" {...reveal}>
-            {FAMILIES.map((f, i) => (
-              <Link key={f.name} to={`/shop?category=${f.name}`} className="family" style={{ '--tint': f.tint }}>
-                <span className="num">0{i + 1}</span>
-                <div>
-                  <h3>{f.name}</h3>
-                  <p>{f.blurb}</p>
-                </div>
-                <span className="arrow">Explore <ArrowRight size={14} /></span>
-              </Link>
-            ))}
-          </motion.div>
-        </div>
-      </section>
+      {/* ---------- PERFUMES (one tile per live product) ---------- */}
+      {products.length > 0 && (
+        <section className="section" id="perfumes" style={{ paddingTop: 0 }}>
+          <div className="container">
+            <motion.div className="section-head" {...reveal}>
+              <div>
+                <span className="eyebrow">Our perfumes</span>
+                <h2 className="section-title">Find the scent <em>that's you</em></h2>
+              </div>
+            </motion.div>
+            <motion.div className="families families--perfumes" {...reveal}>
+              {products.map((p, i) => (
+                <Link key={p.id} to={`/product/${p.slug}`} className="family" style={{ '--tint': p.accent || '#c9a96e' }}>
+                  <span className="num">{String(i + 1).padStart(2, '0')}</span>
+                  <div>
+                    <h3>{p.name}</h3>
+                    {p.tagline && <p>{p.tagline}</p>}
+                  </div>
+                  <span className="arrow">Explore <ArrowRight size={14} /></span>
+                </Link>
+              ))}
+            </motion.div>
+          </div>
+        </section>
+      )}
 
       {/* ---------- STORY ---------- */}
       <section className="section" style={{ background: 'var(--bg-2)', borderBlock: '1px solid var(--line)' }}>
