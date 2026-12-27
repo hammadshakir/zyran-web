@@ -22,6 +22,15 @@ A dark, premium, animated perfume store built with **React (Vite)** and **Supaba
    - **Site URL:** your live domain (e.g. `https://zyranfragrances.com`), or `http://localhost:5173` while developing
    - **Redirect URLs:** add `http://localhost:5173/**` and `https://YOUR-DOMAIN/**`
 
+5. **Authentication → Emails → SMTP Settings → Enable custom SMTP.** Without this Supabase sends only 2 emails an hour ("email rate limit exceeded"), from its own address.
+   - Sender email `zyranfragnance@gmail.com`, sender name `Zyran Fragrances`
+   - Host `smtp.gmail.com`, port `465`, username `zyranfragnance@gmail.com`
+   - Password: a Gmail **App Password** (section 5 shows how to make one), not the normal Gmail password
+   - Then **Authentication → Rate Limits**: raise the emails per hour if needed (it starts at 30)
+6. **Authentication → Emails → Templates** (deploy the site first, the links need its code)
+   - **Confirm sign up:** subject `Confirm your Zyran Fragrances account`, body from `supabase/email-templates/confirm-signup.html`
+   - **Reset password:** subject `Reset your Zyran Fragrances password`, body from `supabase/email-templates/reset-password.html`
+
 ## 2. Make zyranfragnance@gmail.com the admin
 
 The database makes that email the admin automatically.
@@ -52,12 +61,13 @@ Only the **anon/public** key goes in the frontend. Never put the `service_role` 
 ## 4. Deploy
 
 **Vercel** (recommended): import the repo, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as environment variables, then deploy. `vercel.json` already handles SPA routing.
+**Hostinger / cPanel:** run `npm run build` and upload everything inside `dist` to `public_html`, including the hidden `.htaccess` file. Without it, direct links such as `/reset-password` show a 404 page.
 **Netlify:** build command `npm run build`, publish directory `dist`. `public/_redirects` handles routing.
 
 After deploying, add your live domain to the Supabase **Site URL / Redirect URLs** (step 1.4).
 
 ### Production checklist
-- [ ] Supabase **Auth → SMTP**: connect your own email provider (the built-in one is rate limited) so confirmation and reset emails arrive reliably
+- [ ] Supabase custom SMTP and email templates are set up (steps 1.5 and 1.6)
 - [ ] Auth → Providers → Email: keep **Confirm email** turned on
 - [ ] Upload real product photos from the admin panel (4:5 portrait works best)
 - [ ] Shipping is Rs 250, and free from Rs 5,000. To change it, edit **both** `src/lib/config.js` and the `place_order` function in `schema.sql`

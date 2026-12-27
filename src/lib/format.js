@@ -24,4 +24,10 @@ export const toList = (text) =>
     .map((s) => s.trim())
     .filter(Boolean)
 
-export const errorMessage = (err) => err?.message || err?.error_description || 'Something went wrong. Please try again.'
+// Friendlier text for the "too many emails" error on sign up / forgot password.
+const isEmailRateLimit = (err) => err?.code === 'over_email_send_rate_limit' || /email rate limit/i.test(err?.message || '')
+
+export const errorMessage = (err) => {
+  if (isEmailRateLimit(err)) return "We can't send more emails right now. Please try again in a little while."
+  return err?.message || err?.error_description || 'Something went wrong. Please try again.'
+}

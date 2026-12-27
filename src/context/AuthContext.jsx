@@ -1,12 +1,32 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import toast from 'react-hot-toast'
+import { authLink, isRecoveryLink } from '../lib/authLink'
 import { supabase } from '../lib/supabase'
 
 const AuthContext = createContext(null)
+
+// Opened from an email link? Sign the visitor in with its one-time token.
+// Runs once per page load (outside React, so StrictMode can't use the token twice).
+const openEmailLink = async () => {
+  if (!authLink.tokenHash) return { failed: authLink.failed }
+  try {
+    const { error } = await supabase.auth.verifyOtp({ token_hash: authLink.tokenHash, type: authLink.type || 'email' })
+    return { failed: Boolean(error) }
+  } catch {
+    return { failed: true }
+  }
+}
+const emailLink = openEmailLink()
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [openingLink, setOpeningLink] = useState(Boolean(authLink.tokenHash))
+  const navigate = useNavigate()
+  const navigateRef = useRef(navigate)
+  navigateRef.current = navigate
   const userIdRef = useRef(undefined)
 
   const loadProfile = useCallback(async (user) => {
@@ -21,12 +41,23 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let active = true
 
-    supabase.auth.getSession().then(async ({ data }) => {
+    emailLink.then(async ({ failed }) => {
+      const { data } = await supabase.auth.getSession()
       if (!active) return
+      if (failed) {
+        toast.error('This link is invalid or has expired. Please request a new one.', { id: 'email-link', duration: 6000 })
+        navigateRef.current(isRecoveryLink ? '/forgot-password' : '/login', { replace: true })
+      } else if (isRecoveryLink && window.location.pathname !== '/reset-password') {
+        // Supabase falls back to the home page when the redirect URL isn't allowed.
+        navigateRef.current('/reset-password', { replace: true })
+      }
       userIdRef.current = data.session?.user?.id ?? null
       setSession(data.session)
       await loadProfile(data.session?.user)
-      if (active) setLoading(false)
+      if (active) {
+        setLoading(false)
+        setOpeningLink(false)
+      }
     })
 
     const { data: sub } = supabase.auth.onAuthStateChange((_event, nextSession) => {
@@ -56,7 +87,7 @@ export function AuthProvider({ children }) {
       session,
       user,
       profile,
-      loading,
+      loading: loading || openingLink,
       isAdmin: profile?.role === 'admin',
       refreshProfile: () => loadProfile(user),
       signIn: (email, password) => supabase.auth.signInWithPassword({ email, password }),
@@ -71,7 +102,7 @@ export function AuthProvider({ children }) {
         supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` }),
       updatePassword: (password) => supabase.auth.updateUser({ password }),
     }
-  }, [session, profile, loading, loadProfile])
+  }, [session, profile, loading, openingLink, loadProfile])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

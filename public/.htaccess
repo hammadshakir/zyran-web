@@ -1,0 +1,11 @@
+# Lets direct links such as /reset-password, /login or /shop open the React app
+# on Apache/LiteSpeed hosting (e.g. Hostinger) instead of the host's 404 page.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteRule ^index\.html$ - [L]
+  RewriteRule ^assets/ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>
